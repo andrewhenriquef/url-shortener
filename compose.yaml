@@ -1,4 +1,11 @@
 # Local AWS (floci). EKS runs a real k3s cluster via the Docker socket.
+x-pipelines-base: &pipelines-base
+  profiles: [pipelines]
+  working_dir: /app
+  volumes:
+    - .:/app
+  entrypoint: []
+
 services:
   floci:
     image: floci/floci:latest
@@ -9,3 +16,239 @@ services:
       - ./.floci-data:/app/data
     environment:
       FLOCI_SERVICES_EKS_DOCKER_NETWORK: url-shortener_default
+
+  # --- pipelines (managed by build-pipelines) ---
+  # Run one check: docker compose --profile pipelines run --rm <check-id>
+
+  golangci-lint:
+    <<: *pipelines-base
+    image: golangci/golangci-lint:v2.15.0
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+      - pipelines-golangci-cache:/root/.cache
+    x-pipelines:
+      category: lint
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: golangci-lint run ./...
+      changed: golangci-lint run {dirs}
+      files: '\.go$'
+      triggers: [go.mod, go.sum, .golangci.yml]
+      writes: false
+      requires: []
+      reads: null
+
+  complexity:
+    <<: *pipelines-base
+    image: golangci/golangci-lint:v2.15.0
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+      - pipelines-golangci-cache:/root/.cache
+    x-pipelines:
+      category: complexity
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: golangci-lint run --enable-only gocyclo,gocognit ./...
+      changed: golangci-lint run --enable-only gocyclo,gocognit {dirs}
+      files: '\.go$'
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: null
+
+  gosec:
+    <<: *pipelines-base
+    image: golangci/golangci-lint:v2.15.0
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+      - pipelines-golangci-cache:/root/.cache
+    x-pipelines:
+      category: sast
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: golangci-lint run --enable-only gosec ./...
+      changed: golangci-lint run --enable-only gosec {dirs}
+      files: '\.go$'
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: null
+
+  gitleaks:
+    <<: *pipelines-base
+    image: zricethezav/gitleaks:v8.30.1
+    x-pipelines:
+      category: secrets-scan
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: gitleaks git --redact --verbose --no-banner .
+      changed: null
+      files: '.*'
+      triggers: [.gitleaks.toml, .gitleaksignore]
+      writes: false
+      requires: []
+      reads: null
+
+  govulncheck:
+    <<: *pipelines-base
+    build:
+      context: .
+      dockerfile: docker/pipelines/Dockerfile.govulncheck
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+    x-pipelines:
+      category: dependency-audit
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: govulncheck ./...
+      changed: null
+      files: '\.go$'
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: null
+
+  go-test:
+    <<: *pipelines-base
+    image: golang:1.27.4
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+    x-pipelines:
+      category: unit-test
+      source: Makefile:16
+      ci_version: null
+      blocking: local-only
+      full: sh -c 'mkdir -p coverage && go test -coverprofile=coverage/cover.out ./...'
+      changed: go test {dirs}
+      files: '\.go$'
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: null
+
+  # coverage minimum 42.4%: measured 42.4% on 2026-11-28
+  coverage:
+    <<: *pipelines-base
+    image: golang:1.27.4
+    environment:
+      PIPELINES_SINCE: ${PIPELINES_SINCE:-0}
+    x-pipelines:
+      category: coverage
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: sh docker/pipelines/coverage-gate.sh go coverage/cover.out 42.4
+      changed: null
+      files: null
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: go-test
+
+  # needs the app image built first: make build (url-shortener-api:dev)
+  trivy-image:
+    <<: *pipelines-base
+    image: aquasec/trivy:0.76.2
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - pipelines-trivy-cache:/root/.cache/trivy
+    x-pipelines:
+      category: container-scan
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: trivy image --no-progress --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed url-shortener-api:dev
+      changed: null
+      files: '^(Dockerfile|\.dockerignore)$|\.go$'
+      triggers: [go.mod, go.sum, Dockerfile]
+      writes: false
+      requires: []
+      reads: null
+
+  trivy-config:
+    <<: *pipelines-base
+    image: aquasec/trivy:0.76.2
+    volumes:
+      - .:/app
+      - pipelines-trivy-cache:/root/.cache/trivy
+    x-pipelines:
+      category: iac-scan
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: trivy config --exit-code 1 --severity HIGH,CRITICAL k8s
+      changed: null
+      files: '^k8s/'
+      triggers: []
+      writes: false
+      requires: []
+      reads: null
+
+  gofmt:
+    <<: *pipelines-base
+    image: golang:1.27.4
+    x-pipelines:
+      category: format
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: sh docker/pipelines/gofmt-check.sh .
+      changed: sh docker/pipelines/gofmt-check.sh {files}
+      files: '\.go$'
+      triggers: []
+      writes: false
+      requires: []
+      reads: null
+
+  go-mod-tidy:
+    <<: *pipelines-base
+    image: golang:1.27.4
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+    x-pipelines:
+      category: lockfile-sync
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: sh docker/pipelines/go-mod-tidy-check.sh
+      changed: null
+      files: '\.go$|(^|/)go\.(mod|sum)$'
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: null
+
+  go-test-shuffle:
+    <<: *pipelines-base
+    image: golang:1.27.4
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+    x-pipelines:
+      category: flaky-test
+      source: suggested
+      ci_version: null
+      blocking: local-only
+      full: go test -shuffle=on -count=1 ./...
+      changed: go test -shuffle=on -count=1 {dirs}
+      files: '\.go$'
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: null
+
+volumes:
+  pipelines-gomod:
+  pipelines-golangci-cache:
+  pipelines-trivy-cache:

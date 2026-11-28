@@ -1,0 +1,5 @@
+# Managed by build-pipelines. New check, so the latest stable govulncheck (looked up 2026-11-28).
+# Base image = the Go version in go.mod.
+FROM golang:1.27.4
+RUN go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+WORKDIR /app
