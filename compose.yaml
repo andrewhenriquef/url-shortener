@@ -1,0 +1,11 @@
+# Local AWS (floci). EKS runs a real k3s cluster via the Docker socket.
+services:
+  floci:
+    image: floci/floci:latest
+    ports:
+      - "4566:4566"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./.floci-data:/app/data
+    environment:
+      FLOCI_SERVICES_EKS_DOCKER_NETWORK: url-shortener_default
