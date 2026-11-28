@@ -25,10 +25,12 @@ up:
 
 # EKS cluster (real k3s container) inside floci. Idempotent.
 cluster: up
-	@$(AWS) iam get-role --role-name eks-role >/dev/null 2>&1 || $(AWS) iam create-role --role-name eks-role --assume-role-policy-document \
-	  '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"eks.amazonaws.com"},"Action":"sts:AssumeRole"}]}' >/dev/null
-	@$(AWS) eks describe-cluster --name $(CLUSTER) >/dev/null 2>&1 || $(AWS) eks create-cluster --name $(CLUSTER) --role-arn arn:aws:iam::000000000000:role/eks-role \
-	  --resources-vpc-config subnetIds=subnet-default-us-east-1-a,subnet-default-us-east-1-b >/dev/null
+	@out=$$($(AWS) iam create-role --role-name eks-role --assume-role-policy-document \
+	  '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"eks.amazonaws.com"},"Action":"sts:AssumeRole"}]}' 2>&1) \
+	  || echo "$$out" | grep -q EntityAlreadyExists || { echo "$$out" >&2; exit 1; }
+	@out=$$($(AWS) eks create-cluster --name $(CLUSTER) --role-arn arn:aws:iam::000000000000:role/eks-role \
+	  --resources-vpc-config subnetIds=subnet-default-us-east-1-a,subnet-default-us-east-1-b 2>&1) \
+	  || echo "$$out" | grep -q ResourceInUseException || { echo "$$out" >&2; exit 1; }
 	@until [ "$$($(AWS) eks describe-cluster --name $(CLUSTER) --query cluster.status --output text)" = ACTIVE ]; do sleep 3; done
 	@echo "cluster $(CLUSTER) ACTIVE"
 
