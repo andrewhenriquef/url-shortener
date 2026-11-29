@@ -55,7 +55,7 @@ services:
       full: golangci-lint run --enable-only gocyclo,gocognit ./...
       changed: golangci-lint run --enable-only gocyclo,gocognit {dirs}
       files: '\.go$'
-      triggers: [go.mod, go.sum]
+      triggers: [go.mod, go.sum, .golangci.yml]
       writes: false
       requires: []
       reads: null
@@ -75,7 +75,7 @@ services:
       full: golangci-lint run --enable-only gosec ./...
       changed: golangci-lint run --enable-only gosec {dirs}
       files: '\.go$'
-      triggers: [go.mod, go.sum]
+      triggers: [go.mod, go.sum, .golangci.yml]
       writes: false
       requires: []
       reads: null
@@ -215,17 +215,20 @@ services:
 
   gofmt:
     <<: *pipelines-base
-    image: golang:1.27.4
+    image: golangci/golangci-lint:v2.15.0
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
     x-pipelines:
       category: format
       source: suggested
       ci_version: null
       blocking: local-only
-      full: sh docker/pipelines/gofmt-check.sh .
+      full: golangci-lint fmt --diff ./...
       # {files} is one argument per path. Not sh -c, so a filename is not shell syntax.
-      changed: sh docker/pipelines/gofmt-check.sh {files}
+      changed: golangci-lint fmt --diff {files}
       files: '\.go$'
-      triggers: []
+      triggers: [.golangci.yml]
       writes: false
       requires: []
       reads: null

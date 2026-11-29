@@ -47,3 +47,7 @@ make test
 ```
 
 The local coverage minimum is 100%. On 2026-11-29 statement coverage of the current code was 100.0%. The finished API must reach 100% statement coverage. The thirteen Docker checks are in [docs/pipelines.md](docs/pipelines.md). The checks include format, lint, security, the image scan, and the OpenAPI document. Build the image with `make build` before the image scan. `make deploy` already does that build.
+
+## Go style
+
+New Go code follows the [Google Go Style Guide](https://google.github.io/styleguide/go/guide). Where that guide leaves a pattern open, follow the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md). `gofmt` formats the code. `goimports` groups the imports. Both run in the format check.

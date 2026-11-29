@@ -41,7 +41,8 @@ func TestOpenAPIDocumentMatchesTheHandlers(t *testing.T) {
 	// The test runs with cmd/api as its working directory.
 	const path = "../../api/openapi.yaml"
 	if os.Getenv("UPDATE_OPENAPI") == "1" {
-		if err := os.WriteFile(path, got, 0o644); err != nil {
+		// Owner-only mode. gosec G306 rejects 0644, and git still records a normal file.
+		if err := os.WriteFile(path, got, 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}

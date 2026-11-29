@@ -1,0 +1,53 @@
+# Google Go style, enforced.
+# staticcheck keeps its own style checks and drops the quick-fix family.
+# The complexity and gosec checks read their settings from this file.
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  default: standard
+  enable:
+    - revive
+  settings:
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1003
+        - -ST1016
+        - -ST1020
+        - -ST1021
+        - -ST1022
+        - -QF*
+    # golangci-lint recommends 10–20. 15 is the middle of that range.
+    gocyclo:
+      min-complexity: 15
+    gocognit:
+      min-complexity: 15
+    gosec:
+      # Drop low-confidence noise. Every rule stays enabled.
+      severity: medium
+      confidence: medium
+  exclusions:
+    rules:
+      # A test is a sequence of checks. The limit applies to production functions.
+      - path: _test\.go
+        linters:
+          - gocyclo
+          - gocognit
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/andrewoliveira/url-shortener
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

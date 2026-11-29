@@ -1,3 +1,4 @@
+// Command api serves the public route and the probe route.
 package main
 
 import (

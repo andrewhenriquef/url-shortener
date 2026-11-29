@@ -98,8 +98,8 @@ Diff noise and style review churn.
 | | |
 |---|---|
 | Category | format |
-| Tool | gofmt (Go 1.27.4) (CI: not in CI) |
-| Image | `golang:1.27.4` |
+| Tool | golangci-lint fmt v2.15.0 (`gofmt`, `goimports`) (CI: not in CI) |
+| Image | `golangci/golangci-lint:v2.15.0` |
 | Mirrors | `suggested` |
 | Blocks merge | local only |
 | Needs | nothing |
@@ -108,16 +108,16 @@ Diff noise and style review churn.
 Whole suite:
 
 ```sh
-docker compose --profile pipelines run --rm gofmt sh docker/pipelines/gofmt-check.sh .
+docker compose --profile pipelines run --rm gofmt golangci-lint fmt --diff ./...
 ```
 
 Changed files (matches `\.go$`):
 
 ```sh
-docker compose --profile pipelines run --rm gofmt sh docker/pipelines/gofmt-check.sh <files>
+docker compose --profile pipelines run --rm gofmt golangci-lint fmt --diff <files>
 ```
 
-Runs the whole suite when one of these changes: none.
+Runs the whole suite when one of these changes: `.golangci.yml`.
 
 ### golangci-lint
 
@@ -149,7 +149,7 @@ Runs the whole suite when one of these changes: `go.mod`, `go.sum`, `.golangci.y
 
 ### complexity
 
-Functions too complex to read, test, or change safely.
+Functions too complex to read, test, or change safely. A function over complexity 15 fails. Test files are excluded.
 
 | | |
 |---|---|
@@ -173,7 +173,7 @@ Changed files (matches `\.go$`):
 docker compose --profile pipelines run --rm complexity golangci-lint run --enable-only gocyclo,gocognit <dirs>
 ```
 
-Runs the whole suite when one of these changes: `go.mod`, `go.sum`.
+Runs the whole suite when one of these changes: `go.mod`, `go.sum`, `.golangci.yml`.
 
 ### go-test
 
@@ -281,7 +281,7 @@ Runs the whole suite when one of these changes: `go.mod`, `go.sum`.
 
 ### gosec
 
-Injection, unsafe deserialization, and auth bugs in code.
+Injection, unsafe deserialization, and auth bugs in code. Every rule stays on. A finding below medium severity or medium confidence is ignored.
 
 | | |
 |---|---|
@@ -305,7 +305,7 @@ Changed files (matches `\.go$`):
 docker compose --profile pipelines run --rm gosec golangci-lint run --enable-only gosec <dirs>
 ```
 
-Runs the whole suite when one of these changes: `go.mod`, `go.sum`.
+Runs the whole suite when one of these changes: `go.mod`, `go.sum`, `.golangci.yml`.
 
 ### gitleaks
 
@@ -449,10 +449,10 @@ checks:
     source: 'suggested'
     ci_version: null
     blocking: local-only
-    full: 'sh docker/pipelines/gofmt-check.sh .'
-    changed: 'sh docker/pipelines/gofmt-check.sh {files}'
+    full: 'golangci-lint fmt --diff ./...'
+    changed: 'golangci-lint fmt --diff {files}'
     files: '\.go$'
-    triggers: []
+    triggers: ['.golangci.yml']
     writes: false
     requires: []
     reads: null
@@ -476,7 +476,7 @@ checks:
     full: 'golangci-lint run --enable-only gocyclo,gocognit ./...'
     changed: 'golangci-lint run --enable-only gocyclo,gocognit {dirs}'
     files: '\.go$'
-    triggers: ['go.mod', 'go.sum']
+    triggers: ['go.mod', 'go.sum', '.golangci.yml']
     writes: false
     requires: []
     reads: null
@@ -536,7 +536,7 @@ checks:
     full: 'golangci-lint run --enable-only gosec ./...'
     changed: 'golangci-lint run --enable-only gosec {dirs}'
     files: '\.go$'
-    triggers: ['go.mod', 'go.sum']
+    triggers: ['go.mod', 'go.sum', '.golangci.yml']
     writes: false
     requires: []
     reads: null
