@@ -40,7 +40,7 @@ The checks every project must run (`scan-pipelines` baseline).
 | Unit tests | [`go-test`](#go-test) | local only |
 | Integration tests | not applicable: no database, cache, or queue | |
 | Parallel tests | not needed: 2 tests, and Go runs packages in parallel by default | |
-| Coverage | [`coverage`](#coverage), minimum 42.4% (measured 42.4% on 2026-11-28) | local only |
+| Coverage | [`coverage`](#coverage), minimum 50% (measured 100.0% on 2026-11-29) | local only |
 
 Items 7 and 8 come from the `scan-pipelines` and `build-pipelines` reports of 2026-11-28. Revisit item 7 when Postgres or Redis arrive.
 <!-- pipelines:baseline:end -->
@@ -81,6 +81,8 @@ docker compose --profile pipelines run --rm <id> <full>
 # one check, some files (checks that support it)
 docker compose --profile pipelines run --rm <id> <changed, with <files> or <dirs> filled in>
 ```
+
+`<files>` and `<dirs>` are one argument per path. Pipeline services set an empty entrypoint, so Compose starts that argument list directly. A character in a filename is not shell syntax. The only commands that need extra quoting are the ones written as `sh -c '...'`.
 
 These checks start no test services, so there is nothing to remove after a run.
 <!-- pipelines:run:end -->
@@ -217,7 +219,7 @@ Untested new code.
 Whole suite:
 
 ```sh
-docker compose --profile pipelines run --rm coverage sh docker/pipelines/coverage-gate.sh go coverage/cover.out 42.4
+docker compose --profile pipelines run --rm coverage sh docker/pipelines/coverage-gate.sh go coverage/cover.out 50
 ```
 
 Runs no tests. Reads the report that [`go-test`](#go-test) writes in its full run, so run `go-test` first. `run-pipelines` does this for you.
@@ -470,7 +472,7 @@ checks:
     source: 'suggested'
     ci_version: null
     blocking: local-only
-    full: 'sh docker/pipelines/coverage-gate.sh go coverage/cover.out 42.4'
+    full: 'sh docker/pipelines/coverage-gate.sh go coverage/cover.out 50'
     changed: null
     files: null
     triggers: ['go.mod', 'go.sum']

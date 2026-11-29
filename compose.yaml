@@ -10,7 +10,7 @@ services:
   floci:
     image: floci/floci:latest
     ports:
-      - "4566:4566"
+      - "127.0.0.1:4566:4566"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./.floci-data:/app/data
@@ -136,7 +136,7 @@ services:
       requires: []
       reads: null
 
-  # coverage minimum 42.4%: measured 42.4% on 2026-11-28
+  # coverage minimum 50%: measured 100.0% on 2026-11-29
   coverage:
     <<: *pipelines-base
     image: golang:1.27.4
@@ -147,7 +147,7 @@ services:
       source: suggested
       ci_version: null
       blocking: local-only
-      full: sh docker/pipelines/coverage-gate.sh go coverage/cover.out 42.4
+      full: sh docker/pipelines/coverage-gate.sh go coverage/cover.out 50
       changed: null
       files: null
       triggers: [go.mod, go.sum]
@@ -203,6 +203,7 @@ services:
       ci_version: null
       blocking: local-only
       full: sh docker/pipelines/gofmt-check.sh .
+      # {files} is one argument per path. Not sh -c, so a filename is not shell syntax.
       changed: sh docker/pipelines/gofmt-check.sh {files}
       files: '\.go$'
       triggers: []
