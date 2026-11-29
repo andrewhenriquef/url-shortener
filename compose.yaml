@@ -136,7 +136,7 @@ services:
       requires: []
       reads: null
 
-  # coverage minimum 50%: measured 100.0% on 2026-11-29
+  # coverage minimum 100%: measured 100.0% on 2026-11-29
   coverage:
     <<: *pipelines-base
     image: golang:1.27.4
@@ -147,7 +147,7 @@ services:
       source: suggested
       ci_version: null
       blocking: local-only
-      full: sh docker/pipelines/coverage-gate.sh go coverage/cover.out 50
+      full: sh docker/pipelines/coverage-gate.sh go coverage/cover.out 100
       changed: null
       files: null
       triggers: [go.mod, go.sum]
