@@ -573,7 +573,7 @@ sequenceDiagram
   - **Pool do Postgres:** no máximo `CLICK_FLUSH_WORKERS` (2) conexões usadas pelo contador. O pool pgx precisa de `max_conns` com folga para os cache misses do redirect e para a API do dono.
   - **Memória:** limitada por `CLICK_BUFFER_SIZE` eventos mais `CLICK_MAX_PENDING_CODES` entradas no mapa (algumas dezenas de MB no pior caso).
   - **Concorrência entre instâncias:** o `UPDATE` aditivo com lock de linha soma corretamente (AC2). A ordem por `code` no lote reduz deadlock, e o `GREATEST` deixa `last_clicked_at` monotônico.
-  - **Testabilidade (meta de 90% de cobertura):** `now` é injetável, e `ClickStore` tem fake em memória. Os testes unitários cobrem agregação, teto, backpressure, `flush_error` e drain. Um teste de integração sobe duas instâncias de `ClickCounter` contra o mesmo Postgres e checa `click_count = N` (AC2).
+  - **Testabilidade (meta de 100% de cobertura):** `now` é injetável, e `ClickStore` tem fake em memória. Os testes unitários cobrem agregação, teto, backpressure, `flush_error` e drain. Um teste de integração sobe duas instâncias de `ClickCounter` contra o mesmo Postgres e checa `click_count = N` (AC2).
 
 - Observability:
   - Métricas, todas com prefixo `shortener_`:

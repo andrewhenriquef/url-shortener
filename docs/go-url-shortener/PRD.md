@@ -14,6 +14,7 @@
 | 2026-11-15 | Primeira versão, a partir do intent e da entrevista de PRD |
 | 2026-11-15 | Entrevista de PRD confirmou escopo ausente no intent: restauração pelo dono, moderação pelo admin (listar/deletar/restaurar), revogação derruba links (404) e reemissão traz de volta, metas de 90% de cobertura e p99 < 100ms a 5.000 req/s, e rate limit com **token bucket** (fecha a suposição em aberto do intent) |
 | 2026-11-15 | Review: precedência de status, Postgres fora, invalidação imediata, condições do load test, prioridade do redirect sobre o contador, 2+ instâncias, moderação assume delete do dono, rotação recusada para revogado, ID gerado, rate limit em auth inválida, vida mínima de 1 min, escopo de auto-referência e destino malicioso fora do escopo |
+| 2026-11-29 | Meta de cobertura de testes sobe de 90% para 100% de statement coverage |
 
 ## Table of Contents
 
@@ -275,7 +276,7 @@ stateDiagram-v2
 
 ### Secondary Metrics
 
-- **Cobertura de testes:** ≥ **90%** de statement coverage em Go. 🔧 **Technical detail (deferred):** conjunto de pacotes incluídos e se testes de integração entram na conta.
+- **Cobertura de testes:** ≥ **100%** de statement coverage em Go. 🔧 **Technical detail (deferred):** conjunto de pacotes incluídos e se testes de integração entram na conta.
 - **Correção do redirect:** todos os casos da matriz abaixo retornam o status esperado.
   - Estados: ativo, expirado, deletado pelo dono, deletado pelo admin, restaurado-ativo, restaurado-expirado, dono revogado, dono reemitido, inexistente.
   - Caminhos: cache hit, cache miss, Redis indisponível, Postgres indisponível.
@@ -297,7 +298,7 @@ stateDiagram-v2
 
 ### Epic Hypothesis
 
-Acreditamos que uma API de encurtamento com expiração, contador, ownership, cache com fallback, invalidação imediata e rate limit distribuído vai **demonstrar domínio prático de system design** para o autor e para revisores de portfólio. Mediremos pelo load test (p99 < 100ms a 5.000 req/s, erro < 0,1%), cobertura ≥ 90%, matriz de status do redirect 100% correta e README documentado.
+Acreditamos que uma API de encurtamento com expiração, contador, ownership, cache com fallback, invalidação imediata e rate limit distribuído vai **demonstrar domínio prático de system design** para o autor e para revisores de portfólio. Mediremos pelo load test (p99 < 100ms a 5.000 req/s, erro < 0,1%), cobertura ≥ 100%, matriz de status do redirect 100% correta e README documentado.
 
 ### User Stories (breakdown do épico)
 
@@ -428,7 +429,7 @@ Perguntas feitas via `interview` durante a entrevista de PRD (Step 2) e a rodada
 - **Q:** Meta de latência do redirect: qual valor de p99 vale como sucesso?
   **A:** p99 < 100ms.
 - **Q:** Cobertura de testes: qual mínimo vale como sucesso?
-  **A:** 90%.
+  **A:** 100%.
 - **Q:** Teto de 30 dias da expiração conta a partir de quê?
   **A:** `created_at`.
 - **Q:** Dono pode encurtar a expiração?
