@@ -7,7 +7,7 @@
 <!-- pipelines:overview:start -->
 ## Overview
 
-12 checks run locally in Docker. Each check is a service in `compose.yaml` under the `pipelines` profile. The project has no CI yet, so nothing here mirrors a CI job.
+13 checks run locally in Docker. Each check is a service in `compose.yaml` under the `pipelines` profile. The project has no CI yet, so nothing here mirrors a CI job.
 
 | Check | Category | Blocks merge | Changed files only | Mirrors CI |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@
 | [`golangci-lint`](#golangci-lint) | lint | local only | yes | `suggested` |
 | [`complexity`](#complexity) | complexity | local only | yes | `suggested` |
 | [`go-test`](#go-test) | unit-test | local only | yes | `Makefile:16` |
+| [`openapi`](#openapi) | docs | local only | no | `Makefile:19` |
 | [`coverage`](#coverage) | coverage | local only | no | `suggested` |
 | [`go-test-shuffle`](#go-test-shuffle) | flaky-test | local only | yes | `suggested` |
 | [`gosec`](#gosec) | sast | local only | yes | `suggested` |
@@ -201,6 +202,30 @@ docker compose --profile pipelines run --rm go-test go test <dirs>
 ```
 
 Runs the whole suite when one of these changes: `go.mod`, `go.sum`.
+
+### openapi
+
+The OpenAPI document is behind the handlers.
+
+| | |
+|---|---|
+| Category | docs |
+| Tool | openapi-check.sh with `go test` (Go 1.27.4) (CI: not in CI) |
+| Image | `golang:1.27.4` |
+| Mirrors | `Makefile:19` |
+| Blocks merge | local only |
+| Needs | Network on first run (Go modules) |
+| Edits files | no |
+
+Whole suite:
+
+```sh
+docker compose --profile pipelines run --rm openapi sh docker/pipelines/openapi-check.sh
+```
+
+Runs no rewrite. When `api/openapi.yaml` is stale, run `make openapi`.
+
+Runs the whole suite when a file matching `\.go$|^api/openapi\.yaml$` or one of these changes: `go.mod`, `go.sum`.
 
 ### coverage
 
@@ -463,6 +488,18 @@ checks:
     full: 'sh -c ''mkdir -p coverage && go test -coverprofile=coverage/cover.out ./...'''
     changed: 'go test {dirs}'
     files: '\.go$'
+    triggers: ['go.mod', 'go.sum']
+    writes: false
+    requires: []
+    reads: null
+  - id: openapi
+    category: docs
+    source: 'Makefile:19'
+    ci_version: null
+    blocking: local-only
+    full: 'sh docker/pipelines/openapi-check.sh'
+    changed: null
+    files: '\.go$|^api/openapi\.yaml$'
     triggers: ['go.mod', 'go.sum']
     writes: false
     requires: []

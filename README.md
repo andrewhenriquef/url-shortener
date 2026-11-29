@@ -36,10 +36,14 @@ curl -s localhost:9090/healthz
 
 `make down` stops the cluster and Floci. Data in `.floci-data` stays until you delete that directory.
 
+## API document
+
+The OpenAPI document for the routes above is [api/openapi.yaml](api/openapi.yaml). The `openapi` check compares that file with the handlers. When it is stale, `make openapi` writes it again.
+
 ## Tests
 
 ```sh
 make test
 ```
 
-The local coverage minimum is 100%. On 2026-11-29 statement coverage of the current code was 100.0%. The finished API must reach 100% statement coverage. The twelve Docker checks are in [docs/pipelines.md](docs/pipelines.md). The checks include format, lint, security, and the image scan. Build the image with `make build` before the image scan. `make deploy` already does that build.
+The local coverage minimum is 100%. On 2026-11-29 statement coverage of the current code was 100.0%. The finished API must reach 100% statement coverage. The thirteen Docker checks are in [docs/pipelines.md](docs/pipelines.md). The checks include format, lint, security, the image scan, and the OpenAPI document. Build the image with `make build` before the image scan. `make deploy` already does that build.

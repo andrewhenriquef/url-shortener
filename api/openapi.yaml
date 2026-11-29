@@ -1,0 +1,42 @@
+info:
+    description: Generated from the handlers registered on the public port and the ops port.
+    title: URL Shortener
+    version: 0.1.0
+openapi: 3.1.0
+paths:
+    /:
+        get:
+            operationId: getRoot
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                additionalProperties: false
+                                properties:
+                                    service:
+                                        const: url-shortener
+                                        type: string
+                                required:
+                                    - service
+                                type: object
+                    description: OK
+            servers:
+                - description: public
+                  url: http://localhost:8080
+            summary: GET /
+    /healthz:
+        get:
+            operationId: getHealthz
+            responses:
+                "200":
+                    content:
+                        text/plain:
+                            schema:
+                                const: ok
+                                type: string
+                    description: OK
+            servers:
+                - description: ops
+                  url: http://localhost:9090
+            summary: GET /healthz

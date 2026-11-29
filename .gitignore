@@ -1,4 +1,7 @@
 .floci-data/
 /api
+!/api/
+/api/*
+!/api/openapi.yaml
 .kubeconfig
 coverage/

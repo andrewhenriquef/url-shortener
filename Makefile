@@ -7,13 +7,17 @@ AWS ?= docker run --rm -e AWS_ENDPOINT_URL=http://host.docker.internal:4566 \
 	-e AWS_DEFAULT_REGION=us-east-1 -e AWS_ACCESS_KEY_ID=test -e AWS_SECRET_ACCESS_KEY=test \
 	-e AWS_PAGER= amazon/aws-cli
 
-.PHONY: run test build up cluster deploy kubeconfig forward down
+.PHONY: run test openapi build up cluster deploy kubeconfig forward down
 
 run:
 	go run ./cmd/api
 
 test:
 	go test ./...
+
+# Rewrite api/openapi.yaml from the handlers, then check it.
+openapi:
+	UPDATE_OPENAPI=1 go test ./cmd/api -count=1 -run TestOpenAPIDocumentMatchesTheHandlers
 
 build:
 	docker build -t $(IMAGE) .

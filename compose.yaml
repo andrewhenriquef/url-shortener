@@ -136,6 +136,25 @@ services:
       requires: []
       reads: null
 
+  openapi:
+    <<: *pipelines-base
+    image: golang:1.27.4
+    volumes:
+      - .:/app
+      - pipelines-gomod:/go/pkg/mod
+    x-pipelines:
+      category: docs
+      source: Makefile:19
+      ci_version: null
+      blocking: local-only
+      full: sh docker/pipelines/openapi-check.sh
+      changed: null
+      files: '\.go$|^api/openapi\.yaml$'
+      triggers: [go.mod, go.sum]
+      writes: false
+      requires: []
+      reads: null
+
   # coverage minimum 100%: measured 100.0% on 2026-11-29
   coverage:
     <<: *pipelines-base
