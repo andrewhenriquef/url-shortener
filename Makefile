@@ -13,7 +13,7 @@ run:
 	go run ./cmd/api
 
 test:
-	go test ./...
+	go test -v ./...
 
 # Rewrite api/openapi.yaml from the handlers, then check it.
 openapi:
