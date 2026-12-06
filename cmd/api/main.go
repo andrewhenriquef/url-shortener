@@ -69,8 +69,8 @@ func apiRouter() http.Handler {
 func opsRouter() http.Handler {
 	r := chi.NewRouter()
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "text/plain")
-		_, _ = w.Write([]byte("ok"))
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("ok"))
 	})
 	return r
 }
