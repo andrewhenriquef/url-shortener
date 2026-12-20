@@ -1,14 +1,14 @@
-name: Tests
+name: Security
 
-on:
+on: 
   workflow_call:
 
 permissions:
   contents: read
 
 jobs:
-  lint:
-    name: Linting
+  sast:
+    name: SAST
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -19,5 +19,5 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a
         with:
           go-version-file: go.mod
-      - name: Run Lint
-        run: golangci-lint run ./...
+      - name: Run SAST
+        run: golangci-lint run --enable-only gosec ./...

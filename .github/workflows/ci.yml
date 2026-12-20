@@ -9,8 +9,14 @@ permissions:
   contents: read
 
 jobs:
-  linting:
-    uses: ./.github/workflows/linting.yml
+  quality:
+    name: Quality
+    uses: ./.github/workflows/quality.yml
+
+  security:
+    name: Security
+    uses: ./.github/workflows/security.yml
 
   tests:
+    name: Tests
     uses: ./.github/workflows/tests.yml
