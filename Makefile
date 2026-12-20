@@ -9,18 +9,23 @@ AWS ?= docker run --rm -e AWS_ENDPOINT_URL=http://host.docker.internal:4566 \
 
 .PHONY: run test openapi build up cluster deploy kubeconfig forward down
 
-run:
-	go run ./cmd/api
+# Runs the production image with the same hardening as k8s/api.yaml.
+# curl localhost:8080 -> API, curl localhost:9090/healthz -> probe port. Ctrl-C stops it.
+run: build
+	docker run --rm --name url-shortener-api --read-only --cap-drop ALL \
+		--security-opt no-new-privileges:true \
+		-p 127.0.0.1:8080:8080 -p 127.0.0.1:9090:9090 $(IMAGE)
 
+# Tests run inside the Dockerfile `test` stage (offline). --no-cache-filter forces a real run.
 test:
-	go test -v ./...
+	docker build --target test --no-cache-filter test --progress=plain .
 
 # Rewrite api/openapi.yaml from the handlers, then check it.
 openapi:
 	UPDATE_OPENAPI=1 go test ./cmd/api -count=1 -run TestOpenAPIDocumentMatchesTheHandlers
 
 build:
-	docker build -t $(IMAGE) .
+	docker build --build-arg REVISION=$$(git rev-parse HEAD) -t $(IMAGE) .
 
 # Local AWS (floci)
 up:
