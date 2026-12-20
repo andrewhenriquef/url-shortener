@@ -1,4 +1,44 @@
+# Version control and secrets: these must never reach the build context
 .git
-docs
+**/.git
+.gitignore
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/.netrc
+**/.npmrc
+.kubeconfig
+**/.kubeconfig
+
+# Local state and build output
+.floci-data
+coverage
+**/*.log
+**/*.test
+**/*.out
+
+# Editor and OS
+**/.idea
+**/.vscode
+**/*.swp
+**/.DS_Store
+
+# Docker, CI, and tooling files are not needed to compile
+Dockerfile*
+.dockerignore
+compose*.y*ml
+.github
+docker
+Makefile
+.golangci.yml
 k8s
+
+# Docs are not needed to compile
+docs
+**/*.md
 *.md
+.floci-data
+.kubeconfig
+coverage

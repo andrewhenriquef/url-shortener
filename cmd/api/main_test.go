@@ -30,7 +30,7 @@ func TestHealthz(t *testing.T) {
 	rec := httptest.NewRecorder()
 	opsRouter().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
 	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200", rec.Code)
+		t.Errorf("GET /healthz status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if rec.Body.String() != "ok" {
 		t.Fatalf("body = %q, want %q", rec.Body.String(), "ok")
@@ -41,7 +41,7 @@ func TestRoot(t *testing.T) {
 	rec := httptest.NewRecorder()
 	apiRouter().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200", rec.Code)
+		t.Errorf("GET / status = %d, want %d", rec.Code, http.StatusOK)
 	}
 	if got := rec.Header().Get("Content-Type"); got != "application/json" {
 		t.Fatalf("Content-Type = %q, want application/json", got)

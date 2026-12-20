@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality
+    uses: ./.github/workflows/quality.yml
+
+  security:
+    name: Security
+    uses: ./.github/workflows/security.yml
+
+  tests:
+    name: Tests
+    uses: ./.github/workflows/tests.yml
