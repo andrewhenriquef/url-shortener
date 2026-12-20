@@ -1,0 +1,64 @@
+name: Tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+      - name: Run tests
+        run: go test -shuffle=on -count=1 -v ./...
+
+  race-conditions:
+    name: Race conditions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+      - name: Run tests
+        run: go test -race -v ./...
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+      - name: Run tests
+        run: go test -v -coverprofile=coverage.out ./...
+      - name: Generate coverage report
+        run: go tool cover -func=coverage.out
+      - name: Require 100% coverage
+        run: |
+          percentage=$(go tool cover -func=coverage.out | awk '/^total:/ { sub(/%/, "", $3); print $3 }')
+          echo "coverage: ${percentage}%"
+          echo "Coverage: ${percentage}% (minimum 100%)" >> "$GITHUB_STEP_SUMMARY"
+          if ! awk -v p="$percentage" 'BEGIN { exit !(p + 0 >= 100) }'; then
+            echo "coverage ${percentage}% is expected to be at least 100%"
+            exit 1
+          fi

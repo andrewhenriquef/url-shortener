@@ -1,0 +1,16 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  linting:
+    uses: ./.github/workflows/linting.yml
+
+  tests:
+    uses: ./.github/workflows/tests.yml
